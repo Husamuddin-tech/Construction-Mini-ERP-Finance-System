@@ -1,0 +1,15 @@
+const express = require('express');
+const router = express.Router();
+const authController = require('../controllers/authController');
+const { authenticateToken } = require('../middleware/authMiddleware');
+
+// Public routes
+router.post('/register', authController.register);
+router.post('/login', authController.login);
+
+// Protected routes
+router.get('/me', authenticateToken, authController.getProfile);
+router.put('/password', authenticateToken, authController.updatePassword);
+router.post('/logout', authenticateToken, authController.logout);
+
+module.exports = router;
