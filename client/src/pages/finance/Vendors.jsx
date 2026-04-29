@@ -220,217 +220,286 @@ const Vendors = () => {
   const activeVendors = displayData.filter(v => v.status === 'Active').length;
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Vendors</h1>
-          <p className="text-gray-500">Manage your vendor relationships and accounts payable</p>
-        </div>
-        <div className="flex gap-3">
-          <div className="flex border rounded-lg overflow-hidden">
-            <button
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-2 text-sm ${viewMode === 'table' ? 'bg-gray-100' : 'bg-white'}`}
-            >
-              Table
-            </button>
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`px-3 py-2 text-sm ${viewMode === 'cards' ? 'bg-gray-100' : 'bg-white'}`}
-            >
-              Cards
-            </button>
-          </div>
-          <button className="btn btn-secondary">
-            <FiDownload className="mr-2" />
-            Export
-          </button>
-          <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-            <FiPlus className="mr-2" />
-            Add Vendor
-          </button>
-        </div>
+  <div className="space-y-6">
+
+    {/* 🔹 Header */}
+    <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+      <div>
+        <h1 className="text-2xl font-semibold text-white">Vendors</h1>
+        <p className="text-gray-400 text-sm">
+          Manage vendor relationships and payables
+        </p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Vendors</p>
-          <p className="text-2xl font-bold text-gray-900">{displayData.length}</p>
+      <div className="flex gap-3 flex-wrap">
+
+        {/* View Toggle */}
+        <div className="flex bg-gray-800 rounded-lg overflow-hidden">
+          <button
+            onClick={() => setViewMode('table')}
+            className={`px-3 py-2 text-sm ${
+              viewMode === 'table'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-400 hover:bg-gray-700'
+            }`}
+          >
+            Table
+          </button>
+
+          <button
+            onClick={() => setViewMode('cards')}
+            className={`px-3 py-2 text-sm ${
+              viewMode === 'cards'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-400 hover:bg-gray-700'
+            }`}
+          >
+            Cards
+          </button>
         </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Active Vendors</p>
-          <p className="text-2xl font-bold text-green-600">{activeVendors}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Payables</p>
-          <p className="text-2xl font-bold text-red-600">${totalPayables.toLocaleString()}</p>
-        </div>
+
+        <button className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm">
+          <FiDownload className="inline mr-2" />
+          Export
+        </button>
+
+        <button
+          onClick={() => setShowModal(true)}
+          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm"
+        >
+          <FiPlus className="inline mr-2" />
+          Add Vendor
+        </button>
+
+      </div>
+    </div>
+
+
+    {/* 🔹 Stats */}
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Vendors</p>
+        <p className="text-xl font-semibold text-white">{displayData.length}</p>
       </div>
 
-      {/* Content */}
-      {viewMode === 'table' ? (
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Active Vendors</p>
+        <p className="text-xl font-semibold text-green-400">{activeVendors}</p>
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Payables</p>
+        <p className="text-xl font-semibold text-red-400">
+          ${totalPayables.toLocaleString()}
+        </p>
+      </div>
+
+    </div>
+
+
+    {/* 🔹 Content */}
+    {viewMode === 'table' ? (
+      <div className="bg-[#020617] border border-gray-800 rounded-xl overflow-hidden">
         <DataTable
           columns={columns}
           data={displayData}
           loading={loading}
           searchable
-          sortable
           actions={(row) => (
             <div className="flex gap-2">
-              <button 
-                className="p-2 hover:bg-gray-100 rounded-lg text-gray-600"
+
+              <button
                 onClick={() => handleEdit(row)}
+                className="p-2 rounded-lg text-gray-400 hover:bg-gray-800"
               >
                 <FiEdit2 />
               </button>
-              <button 
-                className="p-2 hover:bg-red-50 rounded-lg text-red-600"
-                onClick={() => { setSelectedVendor(row); setShowDeleteDialog(true); }}
+
+              <button
+                onClick={() => {
+                  setSelectedVendor(row);
+                  setShowDeleteDialog(true);
+                }}
+                className="p-2 rounded-lg text-red-400 hover:bg-red-600/10"
               >
                 <FiTrash2 />
               </button>
+
             </div>
           )}
         />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayData.map((vendor) => (
-            <Card key={vendor.id} className="hover:shadow-md transition-shadow">
-              <div className="p-4">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{vendor.vendor_name}</h3>
-                    <p className="text-sm text-gray-500">{vendor.contact_person}</p>
-                  </div>
-                  <span className={`badge ${vendor.status === 'Active' ? 'badge-success' : 'bg-gray-100 text-gray-600'}`}>
-                    {vendor.status}
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <FiMail className="text-gray-400" />
-                    <a href={`mailto:${vendor.email}`} className="hover:text-blue-600">{vendor.email}</a>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <FiPhone className="text-gray-400" />
-                    <span>{vendor.phone}</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-gray-600">
-                    <FiMapPin className="text-gray-400 mt-0.5" />
-                    <span>{vendor.address}</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center mt-4 pt-4 border-t">
-                  <div>
-                    <span className="badge bg-blue-100 text-blue-800">{vendor.category}</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-gray-500">Balance</p>
-                    <p className={`font-semibold ${vendor.balance > 0 ? 'text-red-600' : 'text-gray-500'}`}>
-                      ${vendor.balance?.toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2 mt-4">
-                  <button 
-                    className="flex-1 btn btn-secondary text-sm py-2"
-                    onClick={() => handleEdit(vendor)}
-                  >
-                    Edit
-                  </button>
-                  <button 
-                    className="btn btn-secondary text-sm py-2 text-red-600 hover:bg-red-50"
-                    onClick={() => { setSelectedVendor(vendor); setShowDeleteDialog(true); }}
-                  >
-                    <FiTrash2 />
-                  </button>
-                </div>
+      </div>
+
+    ) : (
+
+      /* 🔹 Cards View */
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        {displayData.map((vendor) => (
+          <div
+            key={vendor.id}
+            className="bg-[#020617] border border-gray-800 rounded-xl p-4 hover:border-gray-700 transition"
+          >
+
+            {/* Header */}
+            <div className="flex justify-between items-start mb-3">
+              <div>
+                <h3 className="text-white font-semibold">{vendor.vendor_name}</h3>
+                <p className="text-xs text-gray-400">{vendor.contact_person}</p>
               </div>
-            </Card>
-          ))}
-        </div>
-      )}
 
-      {/* Create/Edit Modal */}
-      <FormModal
-        isOpen={showModal}
-        onClose={() => { setShowModal(false); setSelectedVendor(null); }}
-        title={selectedVendor ? 'Edit Vendor' : 'Add New Vendor'}
-        onSubmit={handleSubmit}
-        submitText={selectedVendor ? 'Update Vendor' : 'Add Vendor'}
-      >
-        <div className="grid grid-cols-2 gap-4">
-          <Input
-            label="Vendor Name"
-            value={formData.vendor_name}
-            onChange={(e) => setFormData({ ...formData, vendor_name: e.target.value })}
-            required
-            className="col-span-2"
-          />
-          <Input
-            label="Contact Person"
-            value={formData.contact_person}
-            onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
-          />
-          <Input
-            label="Email"
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            required
-          />
-          <Input
-            label="Phone"
-            value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-          />
-          <Input
-            label="Tax ID"
-            value={formData.tax_id}
-            onChange={(e) => setFormData({ ...formData, tax_id: e.target.value })}
-          />
-          <Select
-            label="Category"
-            options={categories}
-            value={formData.category}
-            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            required
-          />
-          <Select
-            label="Payment Terms"
-            options={[
-              { value: '15', label: 'Net 15' },
-              { value: '30', label: 'Net 30' },
-              { value: '45', label: 'Net 45' },
-              { value: '60', label: 'Net 60' }
-            ]}
-            value={formData.payment_terms}
-            onChange={(e) => setFormData({ ...formData, payment_terms: e.target.value })}
-          />
-        </div>
-        <Textarea
-          label="Address"
-          value={formData.address}
-          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-          className="mt-4"
-          rows={2}
+              <span className="text-xs px-2 py-1 rounded bg-gray-800 text-gray-300">
+                {vendor.status}
+              </span>
+            </div>
+
+            {/* Info */}
+            <div className="space-y-2 text-sm">
+
+              <div className="flex items-center gap-2 text-gray-400">
+                <FiMail />
+                <span>{vendor.email}</span>
+              </div>
+
+              <div className="flex items-center gap-2 text-gray-400">
+                <FiPhone />
+                <span>{vendor.phone}</span>
+              </div>
+
+              <div className="flex items-start gap-2 text-gray-400">
+                <FiMapPin className="mt-1" />
+                <span>{vendor.address}</span>
+              </div>
+
+            </div>
+
+            {/* Footer */}
+            <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-800">
+
+              <span className="text-xs bg-blue-600/20 text-blue-400 px-2 py-1 rounded">
+                {vendor.category}
+              </span>
+
+              <div className="text-right">
+                <p className="text-xs text-gray-500">Balance</p>
+                <p className={`text-sm font-semibold ${
+                  vendor.balance > 0 ? 'text-red-400' : 'text-gray-400'
+                }`}>
+                  ${vendor.balance?.toLocaleString()}
+                </p>
+              </div>
+
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-2 mt-4">
+
+              <button
+                onClick={() => handleEdit(vendor)}
+                className="flex-1 px-3 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm"
+              >
+                Edit
+              </button>
+
+              <button
+                onClick={() => {
+                  setSelectedVendor(vendor);
+                  setShowDeleteDialog(true);
+                }}
+                className="px-3 py-2 rounded-lg bg-red-600/10 text-red-400 hover:bg-red-600/20"
+              >
+                <FiTrash2 />
+              </button>
+
+            </div>
+
+          </div>
+        ))}
+
+      </div>
+    )}
+
+
+    {/* 🔹 Modal */}
+    <FormModal
+      isOpen={showModal}
+      onClose={() => { setShowModal(false); setSelectedVendor(null); }}
+      title={selectedVendor ? 'Edit Vendor' : 'Add Vendor'}
+      onSubmit={handleSubmit}
+      submitText={selectedVendor ? 'Update Vendor' : 'Create Vendor'}
+    >
+
+      <div className="grid grid-cols-2 gap-4">
+
+        <Input
+          label="Vendor Name"
+          value={formData.vendor_name}
+          onChange={(e) => setFormData({ ...formData, vendor_name: e.target.value })}
+          className="col-span-2"
         />
-      </FormModal>
 
-      {/* Delete Confirmation */}
-      <ConfirmDialog
-        isOpen={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
-        onConfirm={handleDelete}
-        title="Delete Vendor"
-        message={`Are you sure you want to delete "${selectedVendor?.vendor_name}"? This action cannot be undone.`}
-        confirmText="Delete"
-        type="danger"
+        <Input
+          label="Contact Person"
+          value={formData.contact_person}
+          onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
+        />
+
+        <Input
+          label="Email"
+          type="email"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+        />
+
+        <Input
+          label="Phone"
+          value={formData.phone}
+          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+        />
+
+        <Select
+          label="Category"
+          options={categories}
+          value={formData.category}
+          onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+        />
+
+        <Select
+          label="Payment Terms"
+          options={[
+            { value: '15', label: 'Net 15' },
+            { value: '30', label: 'Net 30' }
+          ]}
+          value={formData.payment_terms}
+          onChange={(e) => setFormData({ ...formData, payment_terms: e.target.value })}
+        />
+
+      </div>
+
+      <Textarea
+        label="Address"
+        value={formData.address}
+        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+        className="mt-4"
       />
-    </div>
-  );
+
+    </FormModal>
+
+
+    {/* 🔹 Delete Dialog */}
+    <ConfirmDialog
+      isOpen={showDeleteDialog}
+      onClose={() => setShowDeleteDialog(false)}
+      onConfirm={handleDelete}
+      title="Delete Vendor"
+      message={`Delete "${selectedVendor?.vendor_name}"?`}
+      confirmText="Delete"
+      type="danger"
+    />
+
+  </div>
+);
 };
 
 export default Vendors;

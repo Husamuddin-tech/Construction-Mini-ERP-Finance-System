@@ -231,229 +231,298 @@ const Customers = () => {
   const activeCustomers = displayData.filter(c => c.status === 'Active').length;
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
-          <p className="text-gray-500">Manage customer accounts and receivables</p>
-        </div>
-        <div className="flex gap-3">
-          <div className="flex border rounded-lg overflow-hidden">
-            <button
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-2 text-sm ${viewMode === 'table' ? 'bg-gray-100' : 'bg-white'}`}
-            >
-              Table
-            </button>
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`px-3 py-2 text-sm ${viewMode === 'cards' ? 'bg-gray-100' : 'bg-white'}`}
-            >
-              Cards
-            </button>
-          </div>
-          <button className="btn btn-secondary">
-            <FiDownload className="mr-2" />
-            Export
-          </button>
-          <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-            <FiPlus className="mr-2" />
-            Add Customer
-          </button>
-        </div>
+  <div className="space-y-6">
+
+    {/* 🔹 Header */}
+    <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+      <div>
+        <h1 className="text-2xl font-semibold text-white">Customers</h1>
+        <p className="text-gray-400 text-sm">
+          Manage customer accounts and receivables
+        </p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Customers</p>
-          <p className="text-2xl font-bold text-gray-900">{displayData.length}</p>
+      <div className="flex gap-3 flex-wrap">
+
+        {/* View Toggle */}
+        <div className="flex bg-gray-800 rounded-lg overflow-hidden">
+          <button
+            onClick={() => setViewMode('table')}
+            className={`px-3 py-2 text-sm ${
+              viewMode === 'table'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-400 hover:bg-gray-700'
+            }`}
+          >
+            Table
+          </button>
+
+          <button
+            onClick={() => setViewMode('cards')}
+            className={`px-3 py-2 text-sm ${
+              viewMode === 'cards'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-400 hover:bg-gray-700'
+            }`}
+          >
+            Cards
+          </button>
         </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Active Customers</p>
-          <p className="text-2xl font-bold text-green-600">{activeCustomers}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Receivables</p>
-          <p className="text-2xl font-bold text-blue-600">${totalReceivables.toLocaleString()}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Revenue</p>
-          <p className="text-2xl font-bold text-purple-600">${totalRevenue.toLocaleString()}</p>
-        </div>
+
+        <button className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm">
+          <FiDownload className="inline mr-2" />
+          Export
+        </button>
+
+        <button
+          onClick={() => setShowModal(true)}
+          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm"
+        >
+          <FiPlus className="inline mr-2" />
+          Add Customer
+        </button>
+
+      </div>
+    </div>
+
+
+    {/* 🔹 Stats */}
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Customers</p>
+        <p className="text-xl font-semibold text-white">{displayData.length}</p>
       </div>
 
-      {/* Content */}
-      {viewMode === 'table' ? (
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Active</p>
+        <p className="text-xl font-semibold text-green-400">{activeCustomers}</p>
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Receivables</p>
+        <p className="text-xl font-semibold text-blue-400">
+          ${totalReceivables.toLocaleString()}
+        </p>
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Revenue</p>
+        <p className="text-xl font-semibold text-purple-400">
+          ${totalRevenue.toLocaleString()}
+        </p>
+      </div>
+
+    </div>
+
+
+    {/* 🔹 Content */}
+    {viewMode === 'table' ? (
+      <div className="bg-[#020617] border border-gray-800 rounded-xl overflow-hidden">
         <DataTable
           columns={columns}
           data={displayData}
           loading={loading}
           searchable
-          sortable
           actions={(row) => (
             <div className="flex gap-2">
-              <button 
-                className="p-2 hover:bg-gray-100 rounded-lg text-gray-600"
+
+              <button
                 onClick={() => handleEdit(row)}
+                className="p-2 rounded-lg text-gray-400 hover:bg-gray-800"
               >
                 <FiEdit2 />
               </button>
-              <button 
-                className="p-2 hover:bg-red-50 rounded-lg text-red-600"
-                onClick={() => { setSelectedCustomer(row); setShowDeleteDialog(true); }}
+
+              <button
+                onClick={() => {
+                  setSelectedCustomer(row);
+                  setShowDeleteDialog(true);
+                }}
+                className="p-2 rounded-lg text-red-400 hover:bg-red-600/10"
               >
                 <FiTrash2 />
               </button>
+
             </div>
           )}
         />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayData.map((customer) => (
-            <Card key={customer.id} className="hover:shadow-md transition-shadow">
-              <div className="p-4">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <h3 className="font-semibold text-gray-900">{customer.customer_name}</h3>
-                    <p className="text-sm text-gray-500">{customer.contact_person}</p>
-                  </div>
-                  <span className={`badge ${customer.status === 'Active' ? 'badge-success' : 'bg-gray-100 text-gray-600'}`}>
-                    {customer.status}
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <FiMail className="text-gray-400" />
-                    <a href={`mailto:${customer.email}`} className="hover:text-blue-600">{customer.email}</a>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <FiPhone className="text-gray-400" />
-                    <span>{customer.phone}</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-gray-600">
-                    <FiMapPin className="text-gray-400 mt-0.5" />
-                    <span>{customer.address}</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
-                  <div>
-                    <p className="text-xs text-gray-500">Industry</p>
-                    <span className="badge bg-purple-100 text-purple-800 mt-1">{customer.industry}</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-gray-500">Total Revenue</p>
-                    <p className="font-semibold text-purple-600">${customer.total_revenue?.toLocaleString()}</p>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center mt-4 p-3 bg-gray-50 rounded-lg">
-                  <div>
-                    <p className="text-xs text-gray-500">Credit Limit</p>
-                    <p className="font-medium">${customer.credit_limit?.toLocaleString()}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-gray-500">Outstanding</p>
-                    <p className="font-semibold text-green-600">${customer.balance?.toLocaleString()}</p>
-                  </div>
-                </div>
-                <div className="flex gap-2 mt-4">
-                  <button 
-                    className="flex-1 btn btn-secondary text-sm py-2"
-                    onClick={() => handleEdit(customer)}
-                  >
-                    Edit
-                  </button>
-                  <button className="btn btn-primary text-sm py-2">
-                    <FiDollarSign className="mr-1" />
-                    Invoice
-                  </button>
-                </div>
+      </div>
+
+    ) : (
+
+      /* 🔹 Cards */
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        {displayData.map((customer) => (
+          <div
+            key={customer.id}
+            className="bg-[#020617] border border-gray-800 rounded-xl p-4 hover:border-gray-700 transition"
+          >
+
+            {/* Header */}
+            <div className="flex justify-between items-start mb-3">
+              <div>
+                <h3 className="text-white font-semibold">{customer.customer_name}</h3>
+                <p className="text-xs text-gray-400">{customer.contact_person}</p>
               </div>
-            </Card>
-          ))}
-        </div>
-      )}
 
-      {/* Create/Edit Modal */}
-      <FormModal
-        isOpen={showModal}
-        onClose={() => { setShowModal(false); setSelectedCustomer(null); }}
-        title={selectedCustomer ? 'Edit Customer' : 'Add New Customer'}
-        onSubmit={handleSubmit}
-        submitText={selectedCustomer ? 'Update Customer' : 'Add Customer'}
-      >
-        <div className="grid grid-cols-2 gap-4">
-          <Input
-            label="Customer Name"
-            value={formData.customer_name}
-            onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
-            required
-            className="col-span-2"
-          />
-          <Input
-            label="Contact Person"
-            value={formData.contact_person}
-            onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
-          />
-          <Input
-            label="Email"
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            required
-          />
-          <Input
-            label="Phone"
-            value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-          />
-          <Select
-            label="Industry"
-            options={industries}
-            value={formData.industry}
-            onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-            required
-          />
-          <Input
-            label="Credit Limit"
-            type="number"
-            value={formData.credit_limit}
-            onChange={(e) => setFormData({ ...formData, credit_limit: e.target.value })}
-          />
-          <Select
-            label="Payment Terms"
-            options={[
-              { value: '15', label: 'Net 15' },
-              { value: '30', label: 'Net 30' },
-              { value: '45', label: 'Net 45' },
-              { value: '60', label: 'Net 60' }
-            ]}
-            value={formData.payment_terms}
-            onChange={(e) => setFormData({ ...formData, payment_terms: e.target.value })}
-          />
-        </div>
-        <Textarea
-          label="Address"
-          value={formData.address}
-          onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-          className="mt-4"
-          rows={2}
+              <span className="text-xs px-2 py-1 rounded bg-gray-800 text-gray-300">
+                {customer.status}
+              </span>
+            </div>
+
+            {/* Contact */}
+            <div className="space-y-2 text-sm">
+
+              <div className="flex items-center gap-2 text-gray-400">
+                <FiMail />
+                <span>{customer.email}</span>
+              </div>
+
+              <div className="flex items-center gap-2 text-gray-400">
+                <FiPhone />
+                <span>{customer.phone}</span>
+              </div>
+
+              <div className="flex items-start gap-2 text-gray-400">
+                <FiMapPin className="mt-1" />
+                <span>{customer.address}</span>
+              </div>
+
+            </div>
+
+            {/* Industry + Revenue */}
+            <div className="flex justify-between mt-4 pt-4 border-t border-gray-800">
+
+              <span className="text-xs bg-purple-600/20 text-purple-400 px-2 py-1 rounded">
+                {customer.industry}
+              </span>
+
+              <div className="text-right">
+                <p className="text-xs text-gray-500">Revenue</p>
+                <p className="text-sm text-purple-400 font-semibold">
+                  ${customer.total_revenue?.toLocaleString()}
+                </p>
+              </div>
+
+            </div>
+
+            {/* Credit + Balance */}
+            <div className="flex justify-between mt-3 text-sm">
+
+              <div>
+                <p className="text-xs text-gray-500">Credit</p>
+                <p className="text-gray-300">${customer.credit_limit?.toLocaleString()}</p>
+              </div>
+
+              <div className="text-right">
+                <p className="text-xs text-gray-500">Outstanding</p>
+                <p className="text-green-400 font-semibold">
+                  ${customer.balance?.toLocaleString()}
+                </p>
+              </div>
+
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-2 mt-4">
+
+              <button
+                onClick={() => handleEdit(customer)}
+                className="flex-1 px-3 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm"
+              >
+                Edit
+              </button>
+
+              <button className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm">
+                <FiDollarSign />
+              </button>
+
+            </div>
+
+          </div>
+        ))}
+
+      </div>
+    )}
+
+
+    {/* 🔹 Modal */}
+    <FormModal
+      isOpen={showModal}
+      onClose={() => { setShowModal(false); setSelectedCustomer(null); }}
+      title={selectedCustomer ? 'Edit Customer' : 'Add Customer'}
+      onSubmit={handleSubmit}
+      submitText={selectedCustomer ? 'Update Customer' : 'Create Customer'}
+    >
+
+      <div className="grid grid-cols-2 gap-4">
+
+        <Input
+          label="Customer Name"
+          value={formData.customer_name}
+          onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
+          className="col-span-2"
         />
-      </FormModal>
 
-      {/* Delete Confirmation */}
-      <ConfirmDialog
-        isOpen={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
-        onConfirm={handleDelete}
-        title="Delete Customer"
-        message={`Are you sure you want to delete "${selectedCustomer?.customer_name}"? This action cannot be undone.`}
-        confirmText="Delete"
-        type="danger"
+        <Input
+          label="Contact Person"
+          value={formData.contact_person}
+          onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
+        />
+
+        <Input
+          label="Email"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+        />
+
+        <Input
+          label="Phone"
+          value={formData.phone}
+          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+        />
+
+        <Select
+          label="Industry"
+          options={industries}
+          value={formData.industry}
+          onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
+        />
+
+        <Input
+          label="Credit Limit"
+          type="number"
+          value={formData.credit_limit}
+          onChange={(e) => setFormData({ ...formData, credit_limit: e.target.value })}
+        />
+
+      </div>
+
+      <Textarea
+        label="Address"
+        value={formData.address}
+        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+        className="mt-4"
       />
-    </div>
-  );
+
+    </FormModal>
+
+
+    {/* 🔹 Delete */}
+    <ConfirmDialog
+      isOpen={showDeleteDialog}
+      onClose={() => setShowDeleteDialog(false)}
+      onConfirm={handleDelete}
+      title="Delete Customer"
+      message={`Delete "${selectedCustomer?.customer_name}"?`}
+      confirmText="Delete"
+      type="danger"
+    />
+
+  </div>
+);
 };
 
 export default Customers;

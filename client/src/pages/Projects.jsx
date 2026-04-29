@@ -242,81 +242,107 @@ const Projects = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
-          <p className="text-gray-500">Manage construction projects and track progress</p>
-        </div>
-        <div className="flex gap-3">
-          <div className="flex border rounded-lg overflow-hidden">
-            <button
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-2 text-sm ${viewMode === 'table' ? 'bg-gray-100' : 'bg-white'}`}
-            >
-              Table
-            </button>
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`px-3 py-2 text-sm ${viewMode === 'cards' ? 'bg-gray-100' : 'bg-white'}`}
-            >
-              Cards
-            </button>
-          </div>
-          <button className="btn btn-secondary">
-            <FiDownload className="mr-2" />
-            Export
+  <div className="space-y-6">
+
+    {/* 🔹 Header */}
+    <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+      <div>
+        <h1 className="text-2xl font-semibold text-white">Projects</h1>
+        <p className="text-gray-400 text-sm">
+          Manage construction projects and track progress
+        </p>
+      </div>
+
+      <div className="flex gap-3 flex-wrap">
+
+        {/* Toggle */}
+        <div className="flex bg-[#020617] border border-gray-800 rounded-lg overflow-hidden">
+          <button
+            onClick={() => setViewMode('table')}
+            className={`px-3 py-2 text-sm ${
+              viewMode === 'table'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-400 hover:bg-gray-800'
+            }`}
+          >
+            Table
           </button>
-          <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-            <FiPlus className="mr-2" />
-            New Project
+          <button
+            onClick={() => setViewMode('cards')}
+            className={`px-3 py-2 text-sm ${
+              viewMode === 'cards'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-400 hover:bg-gray-800'
+            }`}
+          >
+            Cards
           </button>
         </div>
+
+        <button className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm">
+          <FiDownload className="inline mr-2" />
+          Export
+        </button>
+
+        <button
+          onClick={() => setShowModal(true)}
+          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm"
+        >
+          <FiPlus className="inline mr-2" />
+          New Project
+        </button>
+
+      </div>
+    </div>
+
+
+    {/* 🔹 Stats */}
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Projects</p>
+        <p className="text-xl font-semibold text-white">{stats.total}</p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Projects</p>
-          <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">In Progress</p>
-          <p className="text-2xl font-bold text-blue-600">{stats.inProgress}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Budget</p>
-          <p className="text-2xl font-bold text-green-600">${(stats.totalBudget / 1000000).toFixed(1)}M</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Spent</p>
-          <p className="text-2xl font-bold text-orange-600">${(stats.totalCost / 1000000).toFixed(1)}M</p>
-        </div>
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">In Progress</p>
+        <p className="text-xl font-semibold text-blue-400">{stats.inProgress}</p>
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Budget Utilization (%)</h3>
-          </div>
-          <div className="p-6">
-            <BarChart data={budgetChartData} height={250} />
-          </div>
-        </div>
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Project Status</h3>
-          </div>
-          <div className="p-6">
-            <DoughnutChart data={statusChartData} height={250} />
-          </div>
-        </div>
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Budget</p>
+        <p className="text-xl font-semibold text-green-400">
+          ${(stats.totalBudget / 1000000).toFixed(1)}M
+        </p>
       </div>
 
-      {/* Content */}
-      {viewMode === 'table' ? (
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Spent</p>
+        <p className="text-xl font-semibold text-yellow-400">
+          ${(stats.totalCost / 1000000).toFixed(1)}M
+        </p>
+      </div>
+    </div>
+
+
+    {/* 🔹 Charts */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <h3 className="text-sm text-gray-300 mb-3">Budget Utilization (%)</h3>
+        <BarChart data={budgetChartData} height={250} />
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <h3 className="text-sm text-gray-300 mb-3">Project Status</h3>
+        <DoughnutChart data={statusChartData} height={250} />
+      </div>
+
+    </div>
+
+
+    {/* 🔹 Content */}
+    {viewMode === 'table' ? (
+      <div className="bg-[#020617] border border-gray-800 rounded-xl overflow-hidden">
         <DataTable
           columns={columns}
           data={displayData}
@@ -325,223 +351,88 @@ const Projects = () => {
           sortable
           actions={(row) => (
             <div className="flex gap-2">
-              <button 
-                className="p-2 hover:bg-gray-100 rounded-lg text-gray-600"
-                onClick={() => { setSelectedProject(row); setShowViewModal(true); }}
+              <button
+                className="p-2 hover:bg-gray-800 rounded text-gray-400"
+                onClick={() => {
+                  setSelectedProject(row);
+                  setShowViewModal(true);
+                }}
               >
                 <FiEye />
               </button>
-              <button className="p-2 hover:bg-gray-100 rounded-lg text-gray-600">
+              <button className="p-2 hover:bg-gray-800 rounded text-gray-400">
                 <FiEdit2 />
               </button>
             </div>
           )}
         />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayData.map((project) => (
-            <Card key={project.id} className="hover:shadow-md transition-shadow">
-              <div className="p-4">
-                <div className="flex justify-between items-start mb-3">
-                  <div>
-                    <p className="text-xs font-mono text-blue-600">{project.project_code}</p>
-                    <h3 className="font-semibold text-gray-900">{project.project_name}</h3>
-                    <p className="text-sm text-gray-500">{project.client}</p>
-                  </div>
-                  <span className={`badge ${
-                    project.status === 'In Progress' ? 'badge-info' :
-                    project.status === 'Completed' ? 'badge-success' :
-                    project.status === 'Near Completion' ? 'bg-blue-100 text-blue-700' :
-                    'bg-gray-100 text-gray-700'
-                  }`}>
-                    {project.status}
-                  </span>
-                </div>
-                
-                <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-                  <FiMapPin className="text-gray-400" />
-                  <span>{project.location}</span>
-                </div>
+      </div>
+    ) : (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {displayData.map((project) => (
+          <div
+            key={project.id}
+            className="bg-[#020617] border border-gray-800 rounded-xl p-4 hover:border-blue-500/40 transition"
+          >
 
-                <div className="mb-4">
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-500">Progress</span>
-                    <span className="font-medium">{project.progress}%</span>
-                  </div>
-                  <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full rounded-full ${
-                        project.progress >= 80 ? 'bg-green-500' :
-                        project.progress >= 50 ? 'bg-blue-500' :
-                        project.progress >= 25 ? 'bg-yellow-500' : 'bg-gray-400'
-                      }`}
-                      style={{ width: `${project.progress}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 p-3 bg-gray-50 rounded-lg">
-                  <div>
-                    <p className="text-xs text-gray-500">Budget</p>
-                    <p className="font-semibold">${(project.budget / 1000000).toFixed(1)}M</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-gray-500">Spent</p>
-                    <p className={`font-semibold ${
-                      project.actual_cost / project.budget > 0.9 ? 'text-red-600' : 'text-gray-900'
-                    }`}>
-                      ${(project.actual_cost / 1000000).toFixed(1)}M
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 mt-4 text-xs text-gray-500">
-                  <FiCalendar />
-                  <span>{project.start_date} - {project.end_date}</span>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* Create/Edit Modal */}
-      <FormModal
-        isOpen={showModal}
-        onClose={() => { setShowModal(false); setSelectedProject(null); }}
-        title={selectedProject ? 'Edit Project' : 'Create New Project'}
-        onSubmit={handleSubmit}
-        submitText={selectedProject ? 'Update Project' : 'Create Project'}
-      >
-        <div className="grid grid-cols-2 gap-4">
-          <Input
-            label="Project Code"
-            value={formData.project_code}
-            onChange={(e) => setFormData({ ...formData, project_code: e.target.value })}
-            placeholder="PRJ-007"
-            required
-          />
-          <Input
-            label="Project Name"
-            value={formData.project_name}
-            onChange={(e) => setFormData({ ...formData, project_name: e.target.value })}
-            required
-          />
-          <Input
-            label="Client"
-            value={formData.client}
-            onChange={(e) => setFormData({ ...formData, client: e.target.value })}
-            required
-          />
-          <Input
-            label="Location"
-            value={formData.location}
-            onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-          />
-          <Input
-            type="date"
-            label="Start Date"
-            value={formData.start_date}
-            onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
-            required
-          />
-          <Input
-            type="date"
-            label="End Date"
-            value={formData.end_date}
-            onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
-            required
-          />
-          <Input
-            type="number"
-            label="Budget"
-            value={formData.budget}
-            onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-            required
-          />
-          <Select
-            label="Status"
-            options={statuses}
-            value={formData.status}
-            onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-          />
-        </div>
-        <Textarea
-          label="Description"
-          value={formData.description}
-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-          className="mt-4"
-          rows={3}
-        />
-      </FormModal>
-
-      {/* View Modal */}
-      <Modal
-        isOpen={showViewModal}
-        onClose={() => setShowViewModal(false)}
-        title="Project Details"
-        size="lg"
-      >
-        {selectedProject && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-start">
+            {/* Header */}
+            <div className="flex justify-between mb-3">
               <div>
-                <p className="text-sm font-mono text-blue-600">{selectedProject.project_code}</p>
-                <h3 className="text-xl font-bold text-gray-900">{selectedProject.project_name}</h3>
-                <p className="text-gray-500">{selectedProject.client}</p>
+                <p className="text-xs text-blue-400 font-mono">
+                  {project.project_code}
+                </p>
+                <h3 className="text-white font-medium">
+                  {project.project_name}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  {project.client}
+                </p>
               </div>
-              <span className={`badge ${
-                selectedProject.status === 'In Progress' ? 'badge-info' : 'badge-success'
-              }`}>
-                {selectedProject.status}
+
+              <span className="text-xs px-2 py-1 rounded bg-gray-800 text-gray-300">
+                {project.status}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
-              <div>
-                <p className="text-sm text-gray-500">Location</p>
-                <p className="font-medium">{selectedProject.location}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Timeline</p>
-                <p className="font-medium">{selectedProject.start_date} - {selectedProject.end_date}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Budget</p>
-                <p className="font-medium text-lg">${selectedProject.budget?.toLocaleString()}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">Actual Cost</p>
-                <p className="font-medium text-lg">${selectedProject.actual_cost?.toLocaleString()}</p>
-              </div>
+            {/* Location */}
+            <div className="text-xs text-gray-400 mb-3 flex items-center gap-2">
+              <FiMapPin />
+              {project.location}
             </div>
 
-            <div>
-              <div className="flex justify-between text-sm mb-2">
-                <span className="text-gray-500">Progress</span>
-                <span className="font-medium">{selectedProject.progress}%</span>
+            {/* Progress */}
+            <div className="mb-3">
+              <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <span>Progress</span>
+                <span>{project.progress}%</span>
               </div>
-              <div className="w-full h-4 bg-gray-200 rounded-full overflow-hidden">
-                <div 
+
+              <div className="w-full h-2 bg-gray-800 rounded-full">
+                <div
                   className="h-full bg-blue-500 rounded-full"
-                  style={{ width: `${selectedProject.progress}%` }}
+                  style={{ width: `${project.progress}%` }}
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3">
-              <button className="btn btn-secondary" onClick={() => setShowViewModal(false)}>
-                Close
-              </button>
-              <button className="btn btn-primary">
-                View Full Details
-              </button>
+            {/* Budget */}
+            <div className="flex justify-between text-xs text-gray-400">
+              <span>Budget</span>
+              <span>${(project.budget / 1000000).toFixed(1)}M</span>
             </div>
+
+            <div className="flex justify-between text-xs text-gray-400 mt-1">
+              <span>Spent</span>
+              <span>${(project.actual_cost / 1000000).toFixed(1)}M</span>
+            </div>
+
           </div>
-        )}
-      </Modal>
-    </div>
-  );
+        ))}
+      </div>
+    )}
+
+  </div>
+);
 };
 
 export default Projects;

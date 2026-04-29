@@ -1,14 +1,21 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FiMail, FiLock, FiAlertCircle } from 'react-icons/fi';
+import {
+  FiMail,
+  FiLock,
+  FiAlertCircle,
+  FiEye,
+  FiEyeOff
+} from 'react-icons/fi';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -22,130 +29,139 @@ const Login = () => {
       if (result.success) {
         navigate('/dashboard');
       } else {
-        setError(result.error || 'Login failed. Please try again.');
+        setError(result.error || 'Login failed');
       }
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Login failed. Please try again.');
+      setError(err.response?.data?.message || 'Login failed');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 to-blue-700 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full">
-        {/* Logo/Header */}
+    <div className="min-h-screen flex items-center justify-center px-4
+      bg-gradient-to-br from-[#020617] via-[#0f172a] to-[#020617]">
+
+      <div className="w-full max-w-md">
+
+        {/* 🔹 Logo */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">
+          <h1 className="text-3xl font-bold text-white mb-2">
             🏗️ BuildFinance
           </h1>
-          <p className="text-blue-200">
+          <p className="text-gray-400 text-sm">
             Construction ERP & Finance System
           </p>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <h2 className="text-2xl font-bold text-gray-900 text-center mb-6">
+        {/* 🔹 Card */}
+        <div className="bg-white/5 backdrop-blur-xl border border-gray-800
+          rounded-2xl shadow-2xl p-8">
+
+          <h2 className="text-xl font-semibold text-white text-center mb-6">
             Sign in to your account
           </h2>
 
-          {/* Error Message */}
+          {/* ❌ Error */}
           {error && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-700">
-              <FiAlertCircle className="flex-shrink-0" />
-              <span className="text-sm">{error}</span>
+            <div className="mb-4 p-3 bg-red-600/10 border border-red-500/20 rounded-lg flex gap-2 text-red-400 text-sm">
+              <FiAlertCircle />
+              {error}
             </div>
           )}
 
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          {/* 🔹 Form */}
+          <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
+              <label className="text-xs text-gray-400 mb-1 block">
+                Email
               </label>
               <div className="relative">
-                <FiMail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input pl-10"
+                  className="w-full pl-10 pr-3 py-2 rounded-lg
+                    bg-[#020617] border border-gray-700
+                    text-sm text-gray-200
+                    focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="admin@buildfinance.com"
                   required
                 />
               </div>
             </div>
 
+            {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="text-xs text-gray-400 mb-1 block">
                 Password
               </label>
               <div className="relative">
-                <FiLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pl-10"
+                  className="w-full pl-10 pr-10 py-2 rounded-lg
+                    bg-[#020617] border border-gray-700
+                    text-sm text-gray-200
+                    focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="••••••••"
                   required
                 />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                >
+                  {showPassword ? <FiEyeOff /> : <FiEye />}
+                </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <span className="ml-2 text-sm text-gray-600">Remember me</span>
-              </label>
-              <a href="#" className="text-sm text-blue-600 hover:text-blue-700">
-                Forgot password?
-              </a>
-            </div>
-
+            {/* Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full btn btn-primary py-3 text-lg"
+              className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700
+                transition text-sm font-medium text-white"
             >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <div className="spinner w-5 h-5"></div>
-                  Signing in...
-                </span>
-              ) : (
-                'Sign In'
-              )}
+              {loading ? 'Signing in...' : 'Sign In'}
             </button>
+
           </form>
 
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-            <p className="text-sm font-medium text-blue-900 mb-2">Demo Credentials:</p>
-            <div className="text-sm text-blue-700 space-y-1">
-              <p><strong>Admin:</strong> admin@buildfinance.com / admin123</p>
-              <p><strong>Finance:</strong> finance@buildfinance.com / finance123</p>
-              <p><strong>PM:</strong> pm@buildfinance.com / pm123</p>
+          {/* 🔹 Demo Credentials */}
+          <div className="mt-6 p-4 rounded-lg bg-gray-800/50 border border-gray-700">
+            <p className="text-xs text-gray-400 mb-2">Demo Accounts</p>
+
+            <div className="text-xs text-gray-300 space-y-1">
+              <p>Admin → admin@buildfinance.com / admin123</p>
+              <p>Finance → finance@buildfinance.com / finance123</p>
+              <p>PM → pm@buildfinance.com / pm123</p>
             </div>
           </div>
 
-          {/* Register Link */}
-          <p className="mt-6 text-center text-sm text-gray-600">
+          {/* 🔹 Register */}
+          <p className="mt-6 text-center text-xs text-gray-400">
             Don't have an account?{' '}
-            <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
-              Register here
+            <Link to="/register" className="text-blue-500 hover:underline">
+              Register
             </Link>
           </p>
+
         </div>
 
         {/* Footer */}
-        <p className="mt-6 text-center text-sm text-blue-200">
-          © 2024 BuildFinance. All rights reserved.
+        <p className="mt-6 text-center text-xs text-gray-500">
+          © 2026 BuildFinance
         </p>
+
       </div>
     </div>
   );

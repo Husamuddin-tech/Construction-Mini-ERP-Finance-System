@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
-import { 
-  FiDollarSign, 
-  FiTrendingUp, 
-  FiUsers, 
+import {
+  FiDollarSign,
+  FiTrendingUp,
+  FiUsers,
   FiBriefcase,
   FiAlertTriangle,
   FiArrowUp,
   FiArrowDown,
   FiActivity
 } from 'react-icons/fi';
-import { StatCard, AlertCard } from '../components/Card';
+
+import { StatCard } from '../components/Card';
 import { LineChart, BarChart, DoughnutChart } from '../components/Charts';
 import { dashboardAPI, insightAPI } from '../services/api';
 
@@ -17,7 +18,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [riskProjects, setRiskProjects] = useState([]);
-  const [cashFlow, setCashFlow] = useState(null);
+  const [cashFlow, setCashFlow] = useState([]);
 
   useEffect(() => {
     fetchDashboardData();
@@ -26,83 +27,86 @@ const Dashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
+
       const [statsRes, riskRes, cashFlowRes] = await Promise.all([
-        dashboardAPI.getSummary(),
-        insightAPI.getRiskScores(),
-        insightAPI.getCashFlow()
+        dashboardAPI.getKPIs(),
+        insightAPI.getAllRisks(),
+        insightAPI.getCashFlowForecast()
       ]);
-      setStats(statsRes.data.data);
-      setRiskProjects(riskRes.data.data);
-      setCashFlow(cashFlowRes.data.data);
+
+      setStats(statsRes.data);
+      setRiskProjects(riskRes.data);
+      setCashFlow(cashFlowRes.data);
+
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+      console.error('Dashboard error:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  // Sample data for demo when API is not available
+  // 🔥 Safe fallback data (VERY IMPORTANT)
   const demoStats = {
     totalRevenue: 2450000,
     totalExpenses: 1850000,
     activeProjects: 12,
-    totalClients: 45,
-    revenueChange: 12.5,
-    expenseChange: 8.3
+    totalClients: 45
   };
 
-  const demoCashFlowData = {
-    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  const displayStats = stats || demoStats;
+
+  // 🔥 Transform API → Chart format
+  const cashFlowData = cashFlow.length > 0
+    ? {
+        labels: cashFlow.map(item => item.month),
+        datasets: [
+          {
+            label: 'Inflow',
+            data: cashFlow.map(item => item.inflow),
+            borderColor: '#10B981'
+          },
+          {
+            label: 'Outflow',
+            data: cashFlow.map(item => item.outflow),
+            borderColor: '#EF4444'
+          }
+        ]
+      }
+    : {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+        datasets: [
+          { label: 'Inflow', data: [400, 500, 600, 700] },
+          { label: 'Outflow', data: [300, 400, 450, 500] }
+        ]
+      };
+
+  const budgetData = {
+    labels: ['Project A', 'Project B', 'Project C'],
     datasets: [
       {
-        label: 'Inflow',
-        data: [450000, 520000, 480000, 610000, 550000, 680000],
-        borderColor: '#10B981',
-        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-        fill: true
-      },
-      {
-        label: 'Outflow',
-        data: [380000, 420000, 390000, 480000, 520000, 450000],
-        borderColor: '#EF4444',
-        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-        fill: true
+        label: 'Budget Used %',
+        data: [70, 55, 90],
+        backgroundColor: ['#3B82F6', '#10B981', '#EF4444']
       }
     ]
   };
 
-  const demoProjectBudget = {
-    labels: ['Marina Tower', 'Office Complex', 'Retail Center', 'Hospital Wing', 'School Building'],
-    datasets: [{
-      label: 'Budget Used %',
-      data: [75, 82, 45, 68, 92],
-      backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444']
-    }]
+  const accountsData = {
+    labels: ['Assets', 'Liabilities', 'Revenue'],
+    datasets: [
+      {
+        data: [40, 30, 30],
+        backgroundColor: ['#3B82F6', '#EF4444', '#10B981']
+      }
+    ]
   };
-
-  const demoAccountsData = {
-    labels: ['Assets', 'Liabilities', 'Equity', 'Revenue', 'Expenses'],
-    datasets: [{
-      data: [45, 20, 15, 12, 8],
-      backgroundColor: ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6']
-    }]
-  };
-
-  const demoRiskProjects = [
-    { project_name: 'Marina Tower', risk_score: 75, status: 'In Progress' },
-    { project_name: 'Highway Expansion', risk_score: 68, status: 'In Progress' },
-    { project_name: 'Shopping Mall', risk_score: 45, status: 'Planning' }
-  ];
-
-  const displayStats = stats || demoStats;
-  const displayRiskProjects = riskProjects.length > 0 ? riskProjects : demoRiskProjects;
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="text-center">
-          <div className="spinner w-12 h-12 mx-auto mb-4"></div>
-          <p className="text-gray-500">Loading dashboard...</p>
+          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <p className="text-gray-400 text-sm">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -110,213 +114,61 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-500">Welcome back! Here's your financial overview.</p>
-        </div>
-        <div className="flex gap-3">
-          <select className="input w-40">
-            <option>Last 30 days</option>
-            <option>Last 90 days</option>
-            <option>This year</option>
-          </select>
-          <button className="btn btn-primary">
-            Export Report
-          </button>
+          <h1 className="text-2xl text-white font-semibold">Dashboard</h1>
+          <p className="text-gray-400 text-sm">Business overview</p>
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="Total Revenue"
-          value={`$${(displayStats.totalRevenue / 1000000).toFixed(2)}M`}
-          change={displayStats.revenueChange}
-          changeType="increase"
-          icon={FiDollarSign}
-          iconColor="text-green-600"
-          iconBg="bg-green-100"
-        />
-        <StatCard
-          title="Total Expenses"
-          value={`$${(displayStats.totalExpenses / 1000000).toFixed(2)}M`}
-          change={displayStats.expenseChange}
-          changeType="increase"
-          icon={FiTrendingUp}
-          iconColor="text-red-600"
-          iconBg="bg-red-100"
-        />
-        <StatCard
-          title="Active Projects"
-          value={displayStats.activeProjects}
-          icon={FiBriefcase}
-          iconColor="text-blue-600"
-          iconBg="bg-blue-100"
-        />
-        <StatCard
-          title="Total Clients"
-          value={displayStats.totalClients}
-          icon={FiUsers}
-          iconColor="text-purple-600"
-          iconBg="bg-purple-100"
-        />
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <StatCard title="Revenue" value={`$${displayStats.totalRevenue}`} icon={FiDollarSign} />
+        <StatCard title="Expenses" value={`$${displayStats.totalExpenses}`} icon={FiTrendingUp} />
+        <StatCard title="Projects" value={displayStats.activeProjects} icon={FiBriefcase} />
+        <StatCard title="Clients" value={displayStats.totalClients} icon={FiUsers} />
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Cash Flow Chart */}
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Cash Flow Trend</h3>
-            <span className="badge badge-success">+15% vs last month</span>
-          </div>
-          <div className="p-6">
-            <LineChart data={demoCashFlowData} height={300} />
-          </div>
+      {/* Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+          <h3 className="text-gray-300 text-sm mb-2">Cash Flow</h3>
+          <LineChart data={cashFlowData} height={250} />
         </div>
 
-        {/* Project Budget Chart */}
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Project Budget Utilization</h3>
-          </div>
-          <div className="p-6">
-            <BarChart data={demoProjectBudget} height={300} />
-          </div>
+        <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+          <h3 className="text-gray-300 text-sm mb-2">Budget</h3>
+          <BarChart data={budgetData} height={250} />
         </div>
       </div>
 
-      {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Risk Alerts */}
-        <div className="lg:col-span-2 card">
-          <div className="card-header">
-            <h3 className="card-title flex items-center gap-2">
-              <FiAlertTriangle className="text-orange-500" />
-              High Risk Projects
-            </h3>
-            <a href="/insights" className="text-blue-600 hover:text-blue-700 text-sm">
-              View All
-            </a>
-          </div>
-          <div className="divide-y divide-gray-200">
-            {displayRiskProjects.slice(0, 5).map((project, index) => (
-              <div key={index} className="p-4 flex items-center justify-between hover:bg-gray-50">
-                <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                    project.risk_score >= 70 ? 'bg-red-100' :
-                    project.risk_score >= 50 ? 'bg-orange-100' : 'bg-yellow-100'
-                  }`}>
-                    <FiActivity className={`text-xl ${
-                      project.risk_score >= 70 ? 'text-red-600' :
-                      project.risk_score >= 50 ? 'text-orange-600' : 'text-yellow-600'
-                    }`} />
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-gray-900">{project.project_name}</h4>
-                    <p className="text-sm text-gray-500">{project.status}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className={`text-lg font-bold ${
-                    project.risk_score >= 70 ? 'text-red-600' :
-                    project.risk_score >= 50 ? 'text-orange-600' : 'text-yellow-600'
-                  }`}>
-                    {project.risk_score}%
-                  </div>
-                  <p className="text-xs text-gray-500">Risk Score</p>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Risk */}
+      <div className="bg-[#020617] border border-gray-800 rounded-xl">
+        <div className="p-4 border-b border-gray-800 flex justify-between">
+          <h3 className="text-gray-200 text-sm flex items-center gap-2">
+            <FiAlertTriangle className="text-orange-500" />
+            Risk Projects
+          </h3>
         </div>
 
-        {/* Account Distribution */}
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Account Distribution</h3>
-          </div>
-          <div className="p-6">
-            <DoughnutChart data={demoAccountsData} height={220} />
-          </div>
-          <div className="px-6 pb-6">
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-blue-500"></span>
-                <span className="text-gray-600">Assets</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500"></span>
-                <span className="text-gray-600">Liabilities</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                <span className="text-gray-600">Equity</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-yellow-500"></span>
-                <span className="text-gray-600">Revenue</span>
-              </div>
+        <div className="divide-y divide-gray-800">
+          {(riskProjects || []).slice(0, 5).map((p, i) => (
+            <div key={i} className="p-4 flex justify-between hover:bg-gray-800/40">
+              <span className="text-white">{p.projectName || p.project_name}</span>
+              <span className="text-red-400">{p.riskScore || p.risk_score}%</span>
             </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Recent Transactions */}
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">Recent Transactions</h3>
-          <a href="/finance/ledger" className="text-blue-600 hover:text-blue-700 text-sm">
-            View All
-          </a>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="text-left p-4 text-sm font-medium text-gray-500">Date</th>
-                <th className="text-left p-4 text-sm font-medium text-gray-500">Description</th>
-                <th className="text-left p-4 text-sm font-medium text-gray-500">Account</th>
-                <th className="text-right p-4 text-sm font-medium text-gray-500">Debit</th>
-                <th className="text-right p-4 text-sm font-medium text-gray-500">Credit</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {[
-                { date: '2024-01-15', desc: 'Client Payment - Marina Tower', account: 'Accounts Receivable', debit: 0, credit: 125000 },
-                { date: '2024-01-14', desc: 'Material Purchase - Steel', account: 'Inventory', debit: 45000, credit: 0 },
-                { date: '2024-01-13', desc: 'Vendor Payment - ABC Supplies', account: 'Accounts Payable', debit: 32000, credit: 0 },
-                { date: '2024-01-12', desc: 'Project Invoice - Office Complex', account: 'Revenue', debit: 0, credit: 85000 },
-                { date: '2024-01-11', desc: 'Payroll - January W1', account: 'Salaries Expense', debit: 120000, credit: 0 }
-              ].map((tx, index) => (
-                <tr key={index} className="hover:bg-gray-50">
-                  <td className="p-4 text-sm text-gray-600">{tx.date}</td>
-                  <td className="p-4 text-sm text-gray-900">{tx.desc}</td>
-                  <td className="p-4 text-sm text-gray-600">{tx.account}</td>
-                  <td className="p-4 text-sm text-right">
-                    {tx.debit > 0 && (
-                      <span className="text-red-600 flex items-center justify-end gap-1">
-                        <FiArrowDown className="text-xs" />
-                        ${tx.debit.toLocaleString()}
-                      </span>
-                    )}
-                  </td>
-                  <td className="p-4 text-sm text-right">
-                    {tx.credit > 0 && (
-                      <span className="text-green-600 flex items-center justify-end gap-1">
-                        <FiArrowUp className="text-xs" />
-                        ${tx.credit.toLocaleString()}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {/* Doughnut */}
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <h3 className="text-gray-300 text-sm mb-2">Accounts</h3>
+        <DoughnutChart data={accountsData} height={200} />
       </div>
+
     </div>
   );
 };

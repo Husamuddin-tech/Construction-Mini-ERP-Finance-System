@@ -276,174 +276,216 @@ const AuditLogs = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Audit Logs</h1>
-          <p className="text-gray-500">Track all system activities and user actions</p>
+  <div className="space-y-6">
+
+    {/* 🔹 Header */}
+    <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+      <div>
+        <h1 className="text-2xl font-semibold text-white">Audit Logs</h1>
+        <p className="text-gray-400 text-sm">
+          Monitor system activity and security events
+        </p>
+      </div>
+
+      <button
+        onClick={handleExport}
+        className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm"
+      >
+        <FiDownload className="inline mr-2" />
+        Export Logs
+      </button>
+    </div>
+
+
+    {/* 🔹 Stats */}
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Total Events</p>
+        <p className="text-xl font-semibold text-white">{stats.total}</p>
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Today</p>
+        <p className="text-xl font-semibold text-blue-400">{stats.today}</p>
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Logins</p>
+        <p className="text-xl font-semibold text-green-400">{stats.logins}</p>
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <p className="text-xs text-gray-400">Changes</p>
+        <p className="text-xl font-semibold text-orange-400">{stats.changes}</p>
+      </div>
+
+    </div>
+
+
+    {/* 🔹 Filters */}
+    <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+      <div className="flex flex-wrap gap-4 items-center">
+
+        <div className="flex items-center gap-2 text-gray-400 text-sm">
+          <FiFilter />
+          Filters
         </div>
-        <button className="btn btn-secondary" onClick={handleExport}>
-          <FiDownload className="mr-2" />
-          Export Logs
+
+        <div className="flex-1 min-w-[200px]">
+          <Input
+            placeholder="Search logs..."
+            value={filters.user}
+            onChange={(e) => setFilters({ ...filters, user: e.target.value })}
+          />
+        </div>
+
+        <div className="w-40">
+          <Select
+            options={actionTypes}
+            value={filters.action}
+            onChange={(e) => setFilters({ ...filters, action: e.target.value })}
+          />
+        </div>
+
+        <div className="w-40">
+          <Input
+            type="date"
+            value={filters.startDate}
+            onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+          />
+        </div>
+
+        <div className="w-40">
+          <Input
+            type="date"
+            value={filters.endDate}
+            onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+          />
+        </div>
+
+        <button
+          onClick={fetchLogs}
+          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm"
+        >
+          <FiSearch className="inline mr-2" />
+          Search
         </button>
-      </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Total Events</p>
-          <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Today's Events</p>
-          <p className="text-2xl font-bold text-blue-600">{stats.today}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Login Events</p>
-          <p className="text-2xl font-bold text-green-600">{stats.logins}</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-sm text-gray-500">Data Changes</p>
-          <p className="text-2xl font-bold text-orange-600">{stats.changes}</p>
-        </div>
       </div>
+    </div>
 
-      {/* Filters */}
-      <div className="card p-4">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex items-center gap-2">
-            <FiFilter className="text-gray-400" />
-            <span className="text-sm font-medium text-gray-700">Filters:</span>
-          </div>
-          <div className="flex-1 min-w-[200px]">
-            <Input
-              placeholder="Search by user or details..."
-              value={filters.user}
-              onChange={(e) => setFilters({ ...filters, user: e.target.value })}
-            />
-          </div>
-          <div className="w-40">
-            <Select
-              options={actionTypes}
-              value={filters.action}
-              onChange={(e) => setFilters({ ...filters, action: e.target.value })}
-              placeholder="Action type"
-            />
-          </div>
-          <div className="w-40">
-            <Input
-              type="date"
-              value={filters.startDate}
-              onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-              placeholder="Start date"
-            />
-          </div>
-          <div className="w-40">
-            <Input
-              type="date"
-              value={filters.endDate}
-              onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-              placeholder="End date"
-            />
-          </div>
-          <button 
-            className="btn btn-primary"
-            onClick={fetchLogs}
-          >
-            <FiSearch className="mr-2" />
-            Search
-          </button>
-        </div>
-      </div>
 
-      {/* Table */}
+    {/* 🔹 Table */}
+    <div className="bg-[#020617] border border-gray-800 rounded-xl overflow-hidden">
       <DataTable
         columns={columns}
         data={displayLogs}
         loading={loading}
-        sortable
+        searchable
         actions={(row) => (
-          <button 
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-600"
-            onClick={() => { setSelectedLog(row); setShowModal(true); }}
-            title="View Details"
+          <button
+            onClick={() => {
+              setSelectedLog(row);
+              setShowModal(true);
+            }}
+            className="p-2 rounded-lg text-blue-400 hover:bg-blue-600/10"
           >
             <FiEye />
           </button>
         )}
       />
+    </div>
 
-      {/* Detail Modal */}
-      <Modal
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        title="Audit Log Details"
-        size="lg"
-      >
-        {selectedLog && (
-          <div className="space-y-6">
-            <div className="flex items-start gap-4">
-              <div className={`p-3 rounded-lg ${
-                selectedLog.action === 'DELETE' ? 'bg-red-100' :
-                selectedLog.action === 'CREATE' ? 'bg-green-100' :
-                selectedLog.action === 'UPDATE' ? 'bg-yellow-100' :
-                'bg-blue-100'
-              }`}>
-                <FiActivity className={`text-xl ${
-                  selectedLog.action === 'DELETE' ? 'text-red-600' :
-                  selectedLog.action === 'CREATE' ? 'text-green-600' :
-                  selectedLog.action === 'UPDATE' ? 'text-yellow-600' :
-                  'text-blue-600'
-                }`} />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">
-                  {selectedLog.action} - {selectedLog.resource}
-                </h3>
-                <p className="text-gray-500">{selectedLog.timestamp}</p>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
-              <div>
-                <p className="text-sm text-gray-500">User</p>
-                <p className="font-medium">{selectedLog.user_name}</p>
-                <p className="text-sm text-gray-500">{selectedLog.user_email}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-500">IP Address</p>
-                <p className="font-mono">{selectedLog.ip_address}</p>
-              </div>
-              {selectedLog.resource_id && (
-                <div>
-                  <p className="text-sm text-gray-500">Resource ID</p>
-                  <p className="font-mono">{selectedLog.resource_id}</p>
-                </div>
-              )}
-              <div className="col-span-2">
-                <p className="text-sm text-gray-500">User Agent</p>
-                <p className="text-sm text-gray-700">{selectedLog.user_agent}</p>
-              </div>
+    {/* 🔹 Detail Modal */}
+    <Modal
+      isOpen={showModal}
+      onClose={() => setShowModal(false)}
+      title="Audit Log Details"
+      size="lg"
+    >
+      {selectedLog && (
+        <div className="space-y-6">
+
+          {/* Header */}
+          <div className="flex items-center gap-3">
+
+            <div className="p-3 rounded-lg bg-blue-600/20">
+              <FiActivity className="text-blue-400 text-lg" />
             </div>
 
             <div>
-              <p className="text-sm text-gray-500 mb-2">Details</p>
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <p className="text-gray-700">{selectedLog.details}</p>
-              </div>
+              <p className="text-white font-semibold">
+                {selectedLog.action} • {selectedLog.resource}
+              </p>
+              <p className="text-gray-400 text-sm">
+                {selectedLog.timestamp}
+              </p>
             </div>
 
-            <div className="flex justify-end">
-              <button className="btn btn-secondary" onClick={() => setShowModal(false)}>
-                Close
-              </button>
+          </div>
+
+
+          {/* Info */}
+          <div className="grid grid-cols-2 gap-4 text-sm">
+
+            <div>
+              <p className="text-gray-400">User</p>
+              <p className="text-white">{selectedLog.user_name}</p>
+              <p className="text-gray-500">{selectedLog.user_email}</p>
+            </div>
+
+            <div>
+              <p className="text-gray-400">IP Address</p>
+              <p className="text-gray-300 font-mono">
+                {selectedLog.ip_address}
+              </p>
+            </div>
+
+            {selectedLog.resource_id && (
+              <div>
+                <p className="text-gray-400">Resource ID</p>
+                <p className="text-gray-300 font-mono">
+                  {selectedLog.resource_id}
+                </p>
+              </div>
+            )}
+
+            <div className="col-span-2">
+              <p className="text-gray-400">User Agent</p>
+              <p className="text-gray-300 text-xs">
+                {selectedLog.user_agent}
+              </p>
+            </div>
+
+          </div>
+
+
+          {/* Details */}
+          <div>
+            <p className="text-gray-400 mb-2 text-sm">Details</p>
+            <div className="bg-gray-900 p-4 rounded-lg text-gray-300 text-sm">
+              {selectedLog.details}
             </div>
           </div>
-        )}
-      </Modal>
-    </div>
-  );
+
+
+          <div className="flex justify-end">
+            <button
+              onClick={() => setShowModal(false)}
+              className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm"
+            >
+              Close
+            </button>
+          </div>
+
+        </div>
+      )}
+    </Modal>
+
+  </div>
+);
 };
 
 export default AuditLogs;

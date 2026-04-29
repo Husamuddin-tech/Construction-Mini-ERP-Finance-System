@@ -178,74 +178,90 @@ const GeneralLedger = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">General Ledger</h1>
-          <p className="text-gray-500">Manage your chart of accounts and journal entries</p>
-        </div>
-        <div className="flex gap-3">
-          <button className="btn btn-secondary">
-            <FiDownload className="mr-2" />
-            Export
-          </button>
-          {activeTab === 'accounts' ? (
-            <button className="btn btn-primary" onClick={() => setShowAccountModal(true)}>
-              <FiPlus className="mr-2" />
-              New Account
-            </button>
-          ) : (
-            <button className="btn btn-primary" onClick={() => setShowEntryModal(true)}>
-              <FiPlus className="mr-2" />
-              New Entry
-            </button>
-          )}
-        </div>
+  <div className="space-y-6">
+
+    {/* 🔹 Header */}
+    <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+      <div>
+        <h1 className="text-2xl font-semibold text-white">General Ledger</h1>
+        <p className="text-gray-400 text-sm">
+          Chart of accounts and journal entries
+        </p>
       </div>
 
-      {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <nav className="flex gap-8">
-          <button
-            onClick={() => setActiveTab('accounts')}
-            className={`py-4 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'accounts'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            Chart of Accounts
-          </button>
-          <button
-            onClick={() => setActiveTab('entries')}
-            className={`py-4 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'entries'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            Journal Entries
-          </button>
-        </nav>
-      </div>
+      <div className="flex gap-3">
+        <button className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm">
+          <FiDownload className="inline mr-2" />
+          Export
+        </button>
 
-      {/* Content */}
+        {activeTab === 'accounts' ? (
+          <button
+            onClick={() => setShowAccountModal(true)}
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm"
+          >
+            <FiPlus className="inline mr-2" />
+            New Account
+          </button>
+        ) : (
+          <button
+            onClick={() => setShowEntryModal(true)}
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm"
+          >
+            <FiPlus className="inline mr-2" />
+            New Entry
+          </button>
+        )}
+      </div>
+    </div>
+
+
+    {/* 🔹 Tabs */}
+    <div className="flex gap-2">
+      <button
+        onClick={() => setActiveTab('accounts')}
+        className={`px-4 py-2 rounded-lg text-sm ${
+          activeTab === 'accounts'
+            ? 'bg-blue-600 text-white'
+            : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+        }`}
+      >
+        Accounts
+      </button>
+
+      <button
+        onClick={() => setActiveTab('entries')}
+        className={`px-4 py-2 rounded-lg text-sm ${
+          activeTab === 'entries'
+            ? 'bg-blue-600 text-white'
+            : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+        }`}
+      >
+        Journal Entries
+      </button>
+    </div>
+
+
+    {/* 🔹 Content */}
+    <div className="bg-[#020617] border border-gray-800 rounded-xl overflow-hidden">
+
       {activeTab === 'accounts' ? (
         <DataTable
           columns={accountColumns}
           data={accounts.length > 0 ? accounts : demoAccounts}
           loading={loading}
           searchable
-          sortable
           actions={(row) => (
             <div className="flex gap-2">
-              <button className="p-2 hover:bg-gray-100 rounded-lg text-gray-600">
+
+              <button className="p-2 rounded-lg text-gray-400 hover:bg-gray-800">
                 <FiEdit2 />
               </button>
-              <button className="p-2 hover:bg-red-50 rounded-lg text-red-600">
+
+              <button className="p-2 rounded-lg text-red-400 hover:bg-red-600/10">
                 <FiTrash2 />
               </button>
+
             </div>
           )}
         />
@@ -255,152 +271,190 @@ const GeneralLedger = () => {
           data={journalEntries.length > 0 ? journalEntries : demoJournalEntries}
           loading={loading}
           searchable
-          sortable
           actions={(row) => (
             <div className="flex gap-2">
-              <button className="p-2 hover:bg-gray-100 rounded-lg text-gray-600">
+
+              <button className="p-2 rounded-lg text-gray-400 hover:bg-gray-800">
                 <FiEdit2 />
               </button>
+
             </div>
           )}
         />
       )}
 
-      {/* Account Modal */}
-      <FormModal
-        isOpen={showAccountModal}
-        onClose={() => setShowAccountModal(false)}
-        title="Create New Account"
-        onSubmit={handleCreateAccount}
-        submitText="Create Account"
-      >
-        <div className="grid grid-cols-2 gap-4">
-          <Input
-            label="Account Code"
-            value={accountForm.account_code}
-            onChange={(e) => setAccountForm({ ...accountForm, account_code: e.target.value })}
-            placeholder="e.g., 1000"
-            required
-          />
-          <Input
-            label="Account Name"
-            value={accountForm.account_name}
-            onChange={(e) => setAccountForm({ ...accountForm, account_name: e.target.value })}
-            placeholder="e.g., Cash"
-            required
-          />
-          <Select
-            label="Account Type"
-            options={accountTypes}
-            value={accountForm.account_type}
-            onChange={(e) => setAccountForm({ ...accountForm, account_type: e.target.value })}
-            required
-          />
-          <Select
-            label="Currency"
-            options={currencies}
-            value={accountForm.currency}
-            onChange={(e) => setAccountForm({ ...accountForm, currency: e.target.value })}
-          />
-        </div>
-        <Textarea
-          label="Description"
-          value={accountForm.description}
-          onChange={(e) => setAccountForm({ ...accountForm, description: e.target.value })}
-          className="mt-4"
-          rows={3}
-        />
-      </FormModal>
-
-      {/* Journal Entry Modal */}
-      <FormModal
-        isOpen={showEntryModal}
-        onClose={() => setShowEntryModal(false)}
-        title="Create Journal Entry"
-        onSubmit={handleCreateEntry}
-        submitText="Post Entry"
-      >
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <Input
-            type="date"
-            label="Date"
-            value={entryForm.date}
-            onChange={(e) => setEntryForm({ ...entryForm, date: e.target.value })}
-            required
-          />
-          <Input
-            label="Reference Number"
-            value={entryForm.reference_number}
-            onChange={(e) => setEntryForm({ ...entryForm, reference_number: e.target.value })}
-            placeholder="e.g., INV-001"
-          />
-        </div>
-        <Textarea
-          label="Description"
-          value={entryForm.description}
-          onChange={(e) => setEntryForm({ ...entryForm, description: e.target.value })}
-          rows={2}
-          required
-        />
-        <div className="mt-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Entry Lines</label>
-          <div className="border rounded-lg overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="text-left p-3 text-sm font-medium text-gray-500">Account</th>
-                  <th className="text-right p-3 text-sm font-medium text-gray-500">Debit</th>
-                  <th className="text-right p-3 text-sm font-medium text-gray-500">Credit</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {entryForm.lines.map((line, index) => (
-                  <tr key={index}>
-                    <td className="p-2">
-                      <select className="input text-sm" value={line.account_id} onChange={(e) => {
-                        const newLines = [...entryForm.lines];
-                        newLines[index].account_id = e.target.value;
-                        setEntryForm({ ...entryForm, lines: newLines });
-                      }}>
-                        <option value="">Select Account</option>
-                        {(accounts.length > 0 ? accounts : demoAccounts).map(acc => (
-                          <option key={acc.id} value={acc.id}>{acc.account_code} - {acc.account_name}</option>
-                        ))}
-                      </select>
-                    </td>
-                    <td className="p-2">
-                      <input type="number" className="input text-sm text-right" placeholder="0.00" value={line.debit} onChange={(e) => {
-                        const newLines = [...entryForm.lines];
-                        newLines[index].debit = e.target.value;
-                        setEntryForm({ ...entryForm, lines: newLines });
-                      }} />
-                    </td>
-                    <td className="p-2">
-                      <input type="number" className="input text-sm text-right" placeholder="0.00" value={line.credit} onChange={(e) => {
-                        const newLines = [...entryForm.lines];
-                        newLines[index].credit = e.target.value;
-                        setEntryForm({ ...entryForm, lines: newLines });
-                      }} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <button 
-            type="button" 
-            className="mt-2 text-sm text-blue-600 hover:text-blue-700"
-            onClick={() => setEntryForm({
-              ...entryForm,
-              lines: [...entryForm.lines, { account_id: '', debit: '', credit: '', description: '' }]
-            })}
-          >
-            + Add Line
-          </button>
-        </div>
-      </FormModal>
     </div>
-  );
+
+
+    {/* 🔹 Account Modal */}
+    <FormModal
+      isOpen={showAccountModal}
+      onClose={() => setShowAccountModal(false)}
+      title="Create Account"
+      onSubmit={handleCreateAccount}
+      submitText="Create Account"
+    >
+      <div className="grid grid-cols-2 gap-4">
+
+        <Input
+          label="Account Code"
+          value={accountForm.account_code}
+          onChange={(e) => setAccountForm({ ...accountForm, account_code: e.target.value })}
+        />
+
+        <Input
+          label="Account Name"
+          value={accountForm.account_name}
+          onChange={(e) => setAccountForm({ ...accountForm, account_name: e.target.value })}
+        />
+
+        <Select
+          label="Type"
+          options={accountTypes}
+          value={accountForm.account_type}
+          onChange={(e) => setAccountForm({ ...accountForm, account_type: e.target.value })}
+        />
+
+        <Select
+          label="Currency"
+          options={currencies}
+          value={accountForm.currency}
+          onChange={(e) => setAccountForm({ ...accountForm, currency: e.target.value })}
+        />
+
+      </div>
+
+      <Textarea
+        label="Description"
+        value={accountForm.description}
+        onChange={(e) => setAccountForm({ ...accountForm, description: e.target.value })}
+        className="mt-4"
+      />
+
+    </FormModal>
+
+
+    {/* 🔹 Journal Entry Modal */}
+    <FormModal
+      isOpen={showEntryModal}
+      onClose={() => setShowEntryModal(false)}
+      title="Create Journal Entry"
+      onSubmit={handleCreateEntry}
+      submitText="Post Entry"
+    >
+
+      <div className="grid grid-cols-2 gap-4 mb-4">
+
+        <Input
+          type="date"
+          label="Date"
+          value={entryForm.date}
+          onChange={(e) => setEntryForm({ ...entryForm, date: e.target.value })}
+        />
+
+        <Input
+          label="Reference"
+          value={entryForm.reference_number}
+          onChange={(e) => setEntryForm({ ...entryForm, reference_number: e.target.value })}
+        />
+
+      </div>
+
+      <Textarea
+        label="Description"
+        value={entryForm.description}
+        onChange={(e) => setEntryForm({ ...entryForm, description: e.target.value })}
+      />
+
+      {/* 🔥 Entry Lines Table */}
+      <div className="mt-4 border border-gray-800 rounded-lg overflow-hidden">
+
+        <table className="w-full text-sm">
+
+          <thead className="bg-gray-900 text-gray-400">
+            <tr>
+              <th className="text-left p-3">Account</th>
+              <th className="text-right p-3">Debit</th>
+              <th className="text-right p-3">Credit</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-gray-800">
+            {entryForm.lines.map((line, index) => (
+              <tr key={index}>
+
+                <td className="p-2">
+                  <select
+                    className="w-full bg-[#020617] border border-gray-700 rounded px-2 py-1 text-gray-200"
+                    value={line.account_id}
+                    onChange={(e) => {
+                      const newLines = [...entryForm.lines];
+                      newLines[index].account_id = e.target.value;
+                      setEntryForm({ ...entryForm, lines: newLines });
+                    }}
+                  >
+                    <option value="">Select Account</option>
+                    {(accounts.length > 0 ? accounts : demoAccounts).map(acc => (
+                      <option key={acc.id} value={acc.id}>
+                        {acc.account_code} - {acc.account_name}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+
+                <td className="p-2">
+                  <input
+                    type="number"
+                    className="w-full bg-[#020617] border border-gray-700 rounded px-2 py-1 text-right text-green-400"
+                    value={line.debit}
+                    placeholder="0.00"
+                    onChange={(e) => {
+                      const newLines = [...entryForm.lines];
+                      newLines[index].debit = e.target.value;
+                      setEntryForm({ ...entryForm, lines: newLines });
+                    }}
+                  />
+                </td>
+
+                <td className="p-2">
+                  <input
+                    type="number"
+                    className="w-full bg-[#020617] border border-gray-700 rounded px-2 py-1 text-right text-red-400"
+                    value={line.credit}
+                    placeholder="0.00"
+                    onChange={(e) => {
+                      const newLines = [...entryForm.lines];
+                      newLines[index].credit = e.target.value;
+                      setEntryForm({ ...entryForm, lines: newLines });
+                    }}
+                  />
+                </td>
+
+              </tr>
+            ))}
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <button
+        type="button"
+        onClick={() =>
+          setEntryForm({
+            ...entryForm,
+            lines: [...entryForm.lines, { account_id: '', debit: '', credit: '' }]
+          })
+        }
+        className="mt-2 text-sm text-blue-400 hover:underline"
+      >
+        + Add Line
+      </button>
+
+    </FormModal>
+
+  </div>
+);
 };
 
 export default GeneralLedger;

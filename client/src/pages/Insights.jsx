@@ -26,8 +26,8 @@ const Insights = () => {
     try {
       setLoading(true);
       const [riskRes, cashFlowRes] = await Promise.all([
-        insightAPI.getRiskScores(),
-        insightAPI.getCashFlow()
+        insightAPI.getAllRisks(),
+        insightAPI.getCashFlowForecast()
       ]);
       setRiskData(riskRes.data.data || demoRiskData);
       setCashFlow(cashFlowRes.data.data || demoCashFlow);
@@ -262,213 +262,139 @@ const Insights = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">AI Insights</h1>
-          <p className="text-gray-500">Predictive risk scoring and cash flow forecasting</p>
-        </div>
-        <div className="flex gap-3">
-          <button className="btn btn-secondary" onClick={fetchInsights}>
-            <FiRefreshCw className="mr-2" />
-            Refresh
-          </button>
-          <button className="btn btn-secondary">
-            <FiDownload className="mr-2" />
-            Export Report
-          </button>
-        </div>
+  <div className="space-y-6">
+
+    {/* 🔹 Header */}
+    <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
+      <div>
+        <h1 className="text-2xl font-semibold text-white">AI Insights</h1>
+        <p className="text-gray-400 text-sm">
+          Predictive analytics & risk intelligence
+        </p>
       </div>
 
-      {/* AI Info Banner */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100 rounded-xl p-4">
-        <div className="flex items-start gap-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            <FiActivity className="text-blue-600" />
-          </div>
-          <div>
-            <h3 className="font-medium text-gray-900">AI-Powered Analysis</h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Our predictive models analyze project data, historical trends, and market conditions 
-              to provide risk scores and cash flow forecasts. Insights are updated daily.
-            </p>
-          </div>
-        </div>
-      </div>
+      <div className="flex gap-3">
+        <button
+          onClick={fetchInsights}
+          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 text-sm"
+        >
+          <FiRefreshCw className="inline mr-2" />
+          Refresh
+        </button>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="High Risk Projects"
-          value={highRiskCount}
-          icon={FiAlertTriangle}
-          iconColor="text-red-600"
-          iconBg="bg-red-100"
-        />
-        <StatCard
-          title="Average Risk Score"
-          value={avgRiskScore}
-          icon={FiActivity}
-          iconColor={avgRiskScore >= 50 ? 'text-yellow-600' : 'text-green-600'}
-          iconBg={avgRiskScore >= 50 ? 'bg-yellow-100' : 'bg-green-100'}
-        />
-        <StatCard
-          title="Forecasted Net Cash"
-          value={`$${(displayCashFlow.summary.net_cash / 1000).toFixed(0)}K`}
-          change={12}
-          changeType="increase"
-          icon={FiTrendingUp}
-          iconColor="text-green-600"
-          iconBg="bg-green-100"
-        />
-        <StatCard
-          title="Cash Flow Trend"
-          value={displayCashFlow.summary.trend === 'positive' ? 'Positive' : 'Negative'}
-          icon={displayCashFlow.summary.trend === 'positive' ? FiTrendingUp : FiTrendingDown}
-          iconColor={displayCashFlow.summary.trend === 'positive' ? 'text-green-600' : 'text-red-600'}
-          iconBg={displayCashFlow.summary.trend === 'positive' ? 'bg-green-100' : 'bg-red-100'}
-        />
-      </div>
-
-      {/* Risk Alerts */}
-      {highRiskCount > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {displayRiskData
-            .filter(r => r.risk_level === 'High')
-            .slice(0, 3)
-            .map((project) => (
-              <AlertCard
-                key={project.project_id}
-                title={project.project_name}
-                message={`Risk Score: ${project.risk_score}% - ${project.factors[0]}`}
-                type="danger"
-                actionLabel="View Details"
-              />
-            ))
-          }
-        </div>
-      )}
-
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Cash Flow Forecast */}
-        <div className="lg:col-span-2 card">
-          <div className="card-header">
-            <h3 className="card-title">Cash Flow Forecast (6 Months)</h3>
-            <span className="badge badge-info">AI Predicted</span>
-          </div>
-          <div className="p-6">
-            <LineChart data={cashFlowChartData} height={300} />
-          </div>
-        </div>
-
-        {/* Risk Distribution */}
-        <div className="card">
-          <div className="card-header">
-            <h3 className="card-title">Risk Distribution</h3>
-          </div>
-          <div className="p-6">
-            <DoughnutChart data={riskDistribution} height={200} />
-          </div>
-          <div className="px-6 pb-6">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-red-500"></span>
-                  <span className="text-gray-600">High Risk</span>
-                </div>
-                <span className="font-medium">{displayRiskData.filter(r => r.risk_level === 'High').length} projects</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-yellow-500"></span>
-                  <span className="text-gray-600">Medium Risk</span>
-                </div>
-                <span className="font-medium">{displayRiskData.filter(r => r.risk_level === 'Medium').length} projects</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                  <span className="text-gray-600">Low Risk</span>
-                </div>
-                <span className="font-medium">{displayRiskData.filter(r => r.risk_level === 'Low').length} projects</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Net Cash Flow Bar Chart */}
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">Net Cash Flow by Month</h3>
-        </div>
-        <div className="p-6">
-          <BarChart data={netCashChartData} height={250} />
-        </div>
-      </div>
-
-      {/* Risk Analysis Table */}
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">Project Risk Analysis</h3>
-          <p className="text-sm text-gray-500">Last updated: January 15, 2024</p>
-        </div>
-        <DataTable
-          columns={riskColumns}
-          data={displayRiskData}
-          sortable
-          searchable
-        />
-      </div>
-
-      {/* Recommendations */}
-      <div className="card">
-        <div className="card-header">
-          <h3 className="card-title">AI Recommendations</h3>
-        </div>
-        <div className="p-6 space-y-4">
-          <div className="flex items-start gap-4 p-4 bg-red-50 rounded-lg">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <FiAlertTriangle className="text-red-600" />
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-900">High Priority: Hospital Wing Project</h4>
-              <p className="text-sm text-gray-600 mt-1">
-                Budget variance of 18% detected. Recommend immediate cost review and contingency planning. 
-                Consider renegotiating supplier contracts to reduce material costs.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-4 p-4 bg-yellow-50 rounded-lg">
-            <div className="p-2 bg-yellow-100 rounded-lg">
-              <FiInfo className="text-yellow-600" />
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-900">Medium Priority: Marina Tower</h4>
-              <p className="text-sm text-gray-600 mt-1">
-                Supply chain delays may impact timeline. Recommend identifying alternative suppliers 
-                and building buffer stock for critical materials.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-4 p-4 bg-green-50 rounded-lg">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <FiTrendingUp className="text-green-600" />
-            </div>
-            <div>
-              <h4 className="font-medium text-gray-900">Positive Trend: School Building</h4>
-              <p className="text-sm text-gray-600 mt-1">
-                Project is 5% under budget and ahead of schedule. Consider reallocating surplus 
-                resources to high-risk projects.
-              </p>
-            </div>
-          </div>
-        </div>
+        <button className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm">
+          <FiDownload className="inline mr-2" />
+          Export
+        </button>
       </div>
     </div>
-  );
+
+
+    {/* 🔹 AI Banner */}
+    <div className="bg-gradient-to-r from-blue-600/10 to-purple-600/10 border border-gray-800 rounded-xl p-4 flex gap-3">
+      <FiActivity className="text-blue-400 mt-1" />
+      <div>
+        <p className="text-white text-sm font-medium">AI Powered Insights</p>
+        <p className="text-gray-400 text-xs mt-1">
+          Risk scoring and forecasting based on historical + real-time data.
+        </p>
+      </div>
+    </div>
+
+
+    {/* 🔹 Stats */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <StatCard title="High Risk" value={highRiskCount} icon={FiAlertTriangle} />
+      <StatCard title="Avg Risk Score" value={avgRiskScore} icon={FiActivity} />
+      <StatCard title="Net Cash" value={`$${(displayCashFlow.summary.net_cash/1000).toFixed(0)}K`} icon={FiTrendingUp} />
+      <StatCard title="Trend" value={displayCashFlow.summary.trend} icon={FiTrendingUp} />
+    </div>
+
+
+    {/* 🔹 Alerts */}
+    {highRiskCount > 0 && (
+      <div className="grid md:grid-cols-3 gap-4">
+        {displayRiskData.filter(r => r.risk_level === 'High').slice(0,3).map((p) => (
+          <div key={p.project_id} className="bg-red-600/10 border border-red-500/20 rounded-lg p-3">
+            <p className="text-red-400 text-sm font-medium">{p.project_name}</p>
+            <p className="text-xs text-gray-400 mt-1">
+              Risk {p.risk_score}% — {p.factors[0]}
+            </p>
+          </div>
+        ))}
+      </div>
+    )}
+
+
+    {/* 🔹 Charts */}
+    <div className="grid lg:grid-cols-3 gap-5">
+
+      <div className="lg:col-span-2 bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <h3 className="text-sm text-gray-300 mb-3">Cash Flow Forecast</h3>
+        <LineChart data={cashFlowChartData} height={300} />
+      </div>
+
+      <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+        <h3 className="text-sm text-gray-300 mb-3">Risk Distribution</h3>
+        <DoughnutChart data={riskDistribution} height={200} />
+      </div>
+
+    </div>
+
+
+    {/* 🔹 Net Cash */}
+    <div className="bg-[#020617] border border-gray-800 rounded-xl p-4">
+      <h3 className="text-sm text-gray-300 mb-3">Net Cash Flow</h3>
+      <BarChart data={netCashChartData} height={250} />
+    </div>
+
+
+    {/* 🔹 Table */}
+    <div className="bg-[#020617] border border-gray-800 rounded-xl overflow-hidden">
+      <div className="p-4 border-b border-gray-800">
+        <h3 className="text-white text-sm">Project Risk Analysis</h3>
+      </div>
+      <DataTable columns={riskColumns} data={displayRiskData} />
+    </div>
+
+
+    {/* 🔹 Recommendations */}
+    <div className="bg-[#020617] border border-gray-800 rounded-xl p-4 space-y-3">
+
+      <div className="flex gap-3 p-3 bg-red-600/10 rounded-lg">
+        <FiAlertTriangle className="text-red-400 mt-1" />
+        <div>
+          <p className="text-white text-sm font-medium">Critical Project</p>
+          <p className="text-gray-400 text-xs">
+            Immediate budget review required.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex gap-3 p-3 bg-yellow-600/10 rounded-lg">
+        <FiInfo className="text-yellow-400 mt-1" />
+        <div>
+          <p className="text-white text-sm font-medium">Supply Risk</p>
+          <p className="text-gray-400 text-xs">
+            Consider alternate suppliers.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex gap-3 p-3 bg-green-600/10 rounded-lg">
+        <FiTrendingUp className="text-green-400 mt-1" />
+        <div>
+          <p className="text-white text-sm font-medium">Positive Trend</p>
+          <p className="text-gray-400 text-xs">
+            Reallocate surplus resources.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+);
 };
 
 export default Insights;

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  FiHome, FiDollarSign, FiBriefcase, FiUsers, FiSettings,
+import {
+  FiHome, FiDollarSign, FiBriefcase, FiSettings,
   FiTrendingUp, FiFileText, FiMenu, FiX, FiLogOut, FiUser,
-  FiChevronDown, FiBook, FiPieChart, FiLayers
+  FiChevronDown, FiLayers
 } from 'react-icons/fi';
 
 const Sidebar = () => {
@@ -23,12 +23,12 @@ const Sidebar = () => {
     navigate('/login');
   };
 
+  const isActive = (path) => location.pathname === path;
+  const isSubmenuActive = (submenu) => submenu?.some(item => location.pathname === item.path);
+
   const menuItems = [
-    {
-      name: 'Dashboard',
-      path: '/dashboard',
-      icon: FiHome
-    },
+    { name: 'Dashboard', path: '/dashboard', icon: FiHome },
+
     {
       name: 'Projects',
       icon: FiBriefcase,
@@ -37,6 +37,7 @@ const Sidebar = () => {
         { name: 'Project Health', path: '/projects/health' }
       ]
     },
+
     {
       name: 'Finance',
       icon: FiDollarSign,
@@ -50,6 +51,7 @@ const Sidebar = () => {
         { name: 'Customers', path: '/finance/customers' }
       ]
     },
+
     {
       name: 'Reports',
       icon: FiFileText,
@@ -60,6 +62,7 @@ const Sidebar = () => {
         { name: 'Cash Flow', path: '/reports/cash-flow' }
       ]
     },
+
     {
       name: 'AI Insights',
       icon: FiTrendingUp,
@@ -69,44 +72,52 @@ const Sidebar = () => {
         { name: 'Budget Analysis', path: '/insights/budget' }
       ]
     },
+
     {
       name: 'Administration',
       icon: FiSettings,
       show: isAdmin,
       submenu: [
         { name: 'Users', path: '/admin/users' },
-        { name: 'Audit Logs', path: '/admin/audit-logs' },
+        { name: 'Audit Logs', path: '/admin/audit' },
         { name: 'Integrations', path: '/admin/integrations' }
       ]
     }
   ];
 
-  const isActive = (path) => location.pathname === path;
-  const isSubmenuActive = (submenu) => submenu?.some(item => location.pathname === item.path);
-
   return (
-    <aside className={`bg-gray-900 text-white min-h-screen transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`}>
-      {/* Logo */}
+    <aside
+      className={`h-screen transition-all duration-300 flex flex-col
+      ${collapsed ? 'w-20' : 'w-64'}
+      bg-gradient-to-b from-[#020617] to-[#0f172a] border-r border-gray-800`}
+    >
+
+      {/* 🔷 Logo */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-gray-800">
         {!collapsed && (
           <Link to="/dashboard" className="flex items-center gap-2">
-            <FiLayers className="text-primary-500 text-2xl" />
-            <span className="font-bold text-lg">ConstructERP</span>
+            <FiLayers className="text-blue-500 text-2xl" />
+            <span className="font-semibold text-lg tracking-wide">
+              ConstructERP
+            </span>
           </Link>
         )}
-        <button 
+
+        <button
           onClick={() => setCollapsed(!collapsed)}
-          className="p-2 hover:bg-gray-800 rounded-lg"
+          className="p-2 rounded-lg hover:bg-gray-800 transition"
         >
           {collapsed ? <FiMenu /> : <FiX />}
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="p-4 space-y-2">
+
+      {/* 🔹 Navigation */}
+      <nav className="flex-1 overflow-y-auto p-3 space-y-2">
+
         {menuItems.map((item) => {
           if (item.show === false) return null;
-          
+
           const Icon = item.icon;
           const hasSubmenu = item.submenu?.length > 0;
           const isOpen = openMenus[item.name] || isSubmenuActive(item.submenu);
@@ -114,35 +125,49 @@ const Sidebar = () => {
           if (hasSubmenu) {
             return (
               <div key={item.name}>
+
+                {/* Parent */}
                 <button
                   onClick={() => toggleMenu(item.name)}
-                  className={`w-full flex items-center justify-between p-3 rounded-lg hover:bg-gray-800 transition-colors
-                    ${isSubmenuActive(item.submenu) ? 'bg-gray-800 text-primary-400' : ''}`}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition
+                  ${
+                    isSubmenuActive(item.submenu)
+                      ? 'bg-blue-600/20 text-blue-400'
+                      : 'hover:bg-gray-800 text-gray-300'
+                  }`}
                 >
                   <div className="flex items-center gap-3">
                     <Icon className="text-lg" />
                     {!collapsed && <span>{item.name}</span>}
                   </div>
+
                   {!collapsed && (
-                    <FiChevronDown className={`transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <FiChevronDown
+                      className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    />
                   )}
                 </button>
+
+                {/* Submenu */}
                 {!collapsed && isOpen && (
-                  <div className="ml-6 mt-2 space-y-1">
+                  <div className="ml-6 mt-1 space-y-1">
                     {item.submenu.map((subItem) => (
                       <Link
                         key={subItem.path}
                         to={subItem.path}
-                        className={`block p-2 pl-4 rounded-lg text-sm transition-colors
-                          ${isActive(subItem.path) 
-                            ? 'bg-primary-600 text-white' 
-                            : 'text-gray-400 hover:text-white hover:bg-gray-800'}`}
+                        className={`block px-3 py-2 rounded-lg text-sm transition
+                        ${
+                          isActive(subItem.path)
+                            ? 'bg-blue-600 text-white'
+                            : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                        }`}
                       >
                         {subItem.name}
                       </Link>
                     ))}
                   </div>
                 )}
+
               </div>
             );
           }
@@ -151,8 +176,12 @@ const Sidebar = () => {
             <Link
               key={item.path}
               to={item.path}
-              className={`flex items-center gap-3 p-3 rounded-lg transition-colors
-                ${isActive(item.path) ? 'bg-primary-600 text-white' : 'hover:bg-gray-800'}`}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition
+              ${
+                isActive(item.path)
+                  ? 'bg-blue-600 text-white'
+                  : 'hover:bg-gray-800 text-gray-300'
+              }`}
             >
               <Icon className="text-lg" />
               {!collapsed && <span>{item.name}</span>}
@@ -161,27 +190,37 @@ const Sidebar = () => {
         })}
       </nav>
 
-      {/* User section */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-800">
+
+      {/* 👤 User Section */}
+      <div className="p-3 border-t border-gray-800">
+
         {!collapsed && (
-          <div className="flex items-center gap-3 mb-3 p-2">
-            <div className="w-10 h-10 rounded-full bg-primary-600 flex items-center justify-center">
+          <div className="flex items-center gap-3 mb-3 p-2 rounded-lg bg-gray-800/40">
+            <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
               <FiUser />
             </div>
+
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</p>
-              <p className="text-xs text-gray-400 truncate">{user?.role}</p>
+              <p className="text-sm font-medium truncate">
+                {user?.firstName} {user?.lastName}
+              </p>
+              <p className="text-xs text-gray-400 truncate">
+                {user?.role}
+              </p>
             </div>
           </div>
         )}
+
         <button
           onClick={handleLogout}
-          className={`w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 text-gray-400 hover:text-white transition-colors
-            ${collapsed ? 'justify-center' : ''}`}
+          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition
+          text-gray-400 hover:text-white hover:bg-red-600/20
+          ${collapsed ? 'justify-center' : ''}`}
         >
           <FiLogOut />
           {!collapsed && <span>Logout</span>}
         </button>
+
       </div>
     </aside>
   );
